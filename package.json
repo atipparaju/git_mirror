@@ -53,11 +53,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/atipparaju/gitmirror.git"
+    "url": "git+https://github.com/atipparaju/git_mirror.git"
   },
-  "homepage": "https://github.com/atipparaju/gitmirror#readme",
+  "homepage": "https://github.com/atipparaju/git_mirror#readme",
   "bugs": {
-    "url": "https://github.com/atipparaju/gitmirror/issues"
+    "url": "https://github.com/atipparaju/git_mirror/issues"
   },
   "author": "Anantha T"
 }
