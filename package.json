@@ -1,0 +1,63 @@
+{
+  "name": "gitmirror",
+  "version": "0.1.0",
+  "description": "A live, animated, read-only mirror of your Git repository in the browser. Run it beside your terminal and watch every Git command explained.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "gitmirror": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "git",
+    "visualization",
+    "learn-git",
+    "cli",
+    "education",
+    "commit-graph"
+  ],
+  "scripts": {
+    "build": "npm run build:cli && npm run build:web",
+    "build:cli": "tsc -p tsconfig.json && node scripts/postbuild.mjs",
+    "build:web": "vite build",
+    "dev:web": "vite",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/cli.js",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "chokidar": "^4.0.3",
+    "ignore": "^6.0.2",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@fontsource/bricolage-grotesque": "^5.1.0",
+    "@fontsource/instrument-sans": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.1",
+    "@preact/preset-vite": "^2.9.1",
+    "@types/node": "^20.17.6",
+    "@types/ws": "^8.5.13",
+    "playwright-core": "^1.48.2",
+    "preact": "^10.24.3",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atipparaju/gitmirror.git"
+  },
+  "homepage": "https://github.com/atipparaju/gitmirror#readme",
+  "bugs": {
+    "url": "https://github.com/atipparaju/gitmirror/issues"
+  },
+  "author": "Anantha T"
+}
