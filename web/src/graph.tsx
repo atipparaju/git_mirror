@@ -6,7 +6,8 @@ import type { Change, Commit, Snapshot } from '../../src/shared/types';
 import { displayRows, findCollapsibleRuns, layoutGraph, reachable, type CollapsedRun } from '../../src/shared/layout';
 import { commitAge, copyText, short } from './util';
 
-const LANE_COLORS = ['#2A62B0', '#B65F18', '#1D6A72', '#7A4FA0', '#2E7D4F', '#A33E6B', '#5D6B12', '#3C7FA0'];
+// Retro palette: ink first, then muted print colours that stay readable on paper.
+const LANE_COLORS = ['#202020', '#2F5FD0', '#D2541B', '#0E7C74', '#8A3FB0', '#2F7D32', '#B3306A', '#6B6B00'];
 const laneColor = (l: number) => LANE_COLORS[l % LANE_COLORS.length];
 
 // Labels are positioned absolutely (so they can slide), which means we need their
@@ -15,7 +16,7 @@ let measureCtx: CanvasRenderingContext2D | null = null;
 function textWidth(text: string, px: number): number {
   measureCtx ??= document.createElement('canvas').getContext('2d');
   if (!measureCtx) return text.length * px * 0.62;
-  measureCtx.font = `600 ${px}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  measureCtx.font = `600 ${px}px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
   return measureCtx.measureText(text).width;
 }
 
@@ -136,10 +137,13 @@ export function Graph({ snapshot: s, change, presenter, onLoadMore }: Props) {
     if (x1 === x2) d = `M${x1} ${y1}L${x2} ${y2}`;
     else if (e.merge) {
       const yb = Math.min(y1 + ROW, y2);
-      d = `M${x1} ${y1}C${x1} ${y1 + ROW * 0.6} ${x2} ${yb - ROW * 0.6} ${x2} ${yb}L${x2} ${y2}`;
+      // Right-angle "circuit" routing: across half a row below the merge, then down.
+      const ym = y1 + (yb - y1) / 2;
+      d = `M${x1} ${y1}L${x1} ${ym}L${x2} ${ym}L${x2} ${y2}`;
     } else {
       const ya = Math.max(y2 - ROW, y1);
-      d = `M${x1} ${y1}L${x1} ${ya}C${x1} ${ya + ROW * 0.6} ${x2} ${y2 - ROW * 0.6} ${x2} ${y2}`;
+      const ym = ya + (y2 - ya) / 2;
+      d = `M${x1} ${y1}L${x1} ${ym}L${x2} ${ym}L${x2} ${y2}`;
     }
     const isGhost = ghost.has(e.from);
     const isRemote = remoteOnly.has(e.from);

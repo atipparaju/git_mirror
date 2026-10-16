@@ -6,6 +6,7 @@ import { Graph } from './graph';
 import { Banner, ChangeCard, StatusBar, Timeline } from './panels';
 import { Zones } from './zones';
 import { loadPref, savePref } from './util';
+import { Wordmark } from './wordmark';
 import './styles.css';
 
 // The session token arrives in the URL once. The server also sets it as an HttpOnly
@@ -161,7 +162,9 @@ function App() {
   if (!shown) {
     return (
       <div class="error-page" role="status">
-        <h1>Git Mirror</h1>
+        <h1>
+          <Wordmark height={28} />
+        </h1>
         <p>{connected ? 'Reading your repository…' : 'Connecting to gitmirror on this computer…'}</p>
         {!connected && <p class="note">If this stays here, check that gitmirror is still running in your terminal, and open the link it printed.</p>}
       </div>
