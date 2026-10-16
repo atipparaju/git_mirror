@@ -187,11 +187,41 @@ export type ServerMessage =
   | { type: 'change'; change: Change; snapshot: Snapshot; previous: Snapshot | null; replacesId?: number }
   | { type: 'snapshot'; snapshot: Snapshot }
   | { type: 'replay'; change: Change; before: Snapshot; after: Snapshot }
+  | { type: 'history'; history: BranchHistory }
   | { type: 'error'; message: string };
 
 export type ClientMessage =
   | { type: 'more-history' }
-  | { type: 'replay'; changeId: number };
+  | { type: 'replay'; changeId: number }
+  | { type: 'history'; branch: string | null; scope: HistoryScope };
+
+export type HistoryScope = 'branch' | 'all';
+
+export interface HistoryFile {
+  path: string;
+  status: 'A' | 'M' | 'D' | 'T';
+  added?: number;
+  removed?: number;
+  binary?: boolean;
+}
+
+export interface HistoryCommit extends Commit {
+  files: HistoryFile[];
+}
+
+/** A branch's commits, oldest first, for the history replay. */
+export interface BranchHistory {
+  branch: string | null; // null = detached HEAD
+  tip: Oid;
+  scope: HistoryScope;
+  /** For scope "branch": the branch it split from and the commit where it split. */
+  baseName?: string;
+  base?: HistoryCommit;
+  commits: HistoryCommit[];
+  total: number; // commits in scope, before the cap
+  capped: boolean;
+  note?: string; // e.g. "main is the default branch, so this is its full history"
+}
 
 export interface ClientOptions {
   mode: 'learn' | 'focus';

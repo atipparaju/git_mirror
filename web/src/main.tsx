@@ -1,10 +1,11 @@
 import { render } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { Change, ClientMessage, ServerMessage, Snapshot } from '../../src/shared/types';
+import type { BranchHistory, Change, ClientMessage, HistoryScope, ServerMessage, Snapshot } from '../../src/shared/types';
 import { capture, play, type Rects } from './flip';
 import { Graph } from './graph';
 import { Banner, ChangeCard, StatusBar, Timeline } from './panels';
 import { Zones } from './zones';
+import { HistoryPlayer } from './history';
 import { loadPref, savePref } from './util';
 import { Wordmark } from './wordmark';
 import './styles.css';
@@ -45,6 +46,16 @@ function App() {
   const [presenter, setPresenter] = useState(false);
   const [now, setNow] = useState(Date.now());
   const [announce, setAnnounce] = useState('');
+  const [history, setHistory] = useState<BranchHistory | null>(null);
+  // Each loaded history gets a fresh player (a new key), so it always starts from the beginning.
+  const [historyId, setHistoryId] = useState(0);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [autoReplay, setAutoReplay] = useState(() => loadPref('autoReplay', 'off', ['on', 'off'] as const) === 'on');
+  const [error, setError] = useState<string | null>(null);
+  const autoReplayRef = useRef(autoReplay);
+  autoReplayRef.current = autoReplay;
+  const historyRef = useRef<BranchHistory | null>(null);
+  historyRef.current = history;
   const ws = useRef<WebSocket | null>(null);
   const pending = useRef<{ rects: Rects; change: Change } | null>(null);
   const replayRef = useRef<Replay | null>(null);
@@ -53,6 +64,15 @@ function App() {
   const send = useCallback((m: ClientMessage) => {
     if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify(m));
   }, []);
+
+  const requestHistory = useCallback(
+    (snap: Snapshot, scope: HistoryScope) => {
+      if (!snap.head.oid) return;
+      setHistoryLoading(true);
+      send({ type: 'history', branch: snap.head.kind === 'branch' ? snap.head.branch : null, scope });
+    },
+    [send],
+  );
 
   // Animate: capture positions now, apply the new state, play after layout.
   const transition = useCallback((next: Snapshot, change: Change | null) => {
@@ -98,6 +118,20 @@ function App() {
           setCurrent(msg.change);
           setAnnounce(msg.change.explanation.title);
           transition(msg.snapshot, msg.change);
+          // Optional: switching branches replays the new branch's history.
+          if (msg.change.kind === 'switch' && autoReplayRef.current && msg.snapshot.head.oid) {
+            setHistoryLoading(true);
+            const b = msg.snapshot.head;
+            ws.current?.send(JSON.stringify({ type: 'history', branch: b.kind === 'branch' ? b.branch : null, scope: historyRef.current?.scope ?? 'branch' } satisfies ClientMessage));
+          }
+        } else if (msg.type === 'history') {
+          setHistoryLoading(false);
+          setHistory(msg.history);
+          setHistoryId((i) => i + 1);
+        } else if (msg.type === 'error') {
+          setHistoryLoading(false);
+          setError(msg.message);
+          setTimeout(() => setError(null), 6000);
         } else if (msg.type === 'snapshot') {
           setLive(msg.snapshot);
           if (!replayRef.current) setShown(msg.snapshot);
@@ -138,10 +172,14 @@ function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const typing = e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]');
+      // Esc always works, even from the scrubber or a checkbox; other keys wait until focus leaves the field.
+      if (typing && e.key !== 'Escape') return;
       if (e.key === 'l' || e.key === 'L') changeMode(mode === 'learn' ? 'focus' : 'learn');
       else if (e.key === 'p' || e.key === 'P') togglePresenter();
+      else if ((e.key === 'h' || e.key === 'H') && live && !historyRef.current) requestHistory(live, 'branch');
+      else if (e.key === 'Escape' && historyRef.current) setHistory(null);
       else if (e.key === 'Escape' && replayRef.current) backToLive();
     };
     window.addEventListener('keydown', onKey);
@@ -174,8 +212,22 @@ function App() {
   const learn = mode === 'learn';
   return (
     <div class="app">
-      <StatusBar s={shown} connected={connected} learn={learn} presenter={presenter} onMode={changeMode} onPresenter={togglePresenter} />
+      <StatusBar
+        s={shown}
+        connected={connected}
+        learn={learn}
+        presenter={presenter}
+        onMode={changeMode}
+        onPresenter={togglePresenter}
+        historyOpen={!!history}
+        onReplayHistory={() => (history ? setHistory(null) : live && requestHistory(live, 'branch'))}
+      />
       <Banner s={shown} />
+      {error && (
+        <div class="banner conflict" role="alert">
+          {error}
+        </div>
+      )}
       {replay && (
         <div class="banner info replay-bar" role="status">
           <span>
@@ -203,12 +255,31 @@ function App() {
           <Timeline items={timeline} currentId={current?.id ?? null} onPick={(c) => send({ type: 'replay', changeId: c.id })} />
         </div>
         <div class="main">
-          <Zones s={shown} now={now} />
-          <Graph snapshot={shown} change={current} presenter={presenter} onLoadMore={onLoadMore} />
+          {history && live ? (
+            <HistoryPlayer
+              key={historyId}
+              history={history}
+              live={live}
+              presenter={presenter}
+              autoReplay={autoReplay}
+              loading={historyLoading}
+              onAutoReplay={(on) => {
+                setAutoReplay(on);
+                savePref('autoReplay', on ? 'on' : 'off');
+              }}
+              onScope={(scope) => requestHistory(live, scope)}
+              onClose={() => setHistory(null)}
+            />
+          ) : (
+            <>
+              <Zones s={shown} now={now} />
+              <Graph snapshot={shown} change={current} presenter={presenter} onLoadMore={onLoadMore} />
+            </>
+          )}
         </div>
       </div>
       <p class="footer">
-        Git Mirror only reads your repository and never leaves this computer. Keys: <kbd>L</kbd> Learn/Focus · <kbd>P</kbd> presenter · <kbd>Esc</kbd> back to live
+        Git Mirror only reads your repository and never leaves this computer. Keys: <kbd>L</kbd> Learn/Focus · <kbd>P</kbd> presenter · <kbd>H</kbd> replay history (<kbd>Space</kbd> <kbd>←</kbd> <kbd>→</kbd>) · <kbd>Esc</kbd> back to live
       </p>
       <div class="sr-only" aria-live="polite">
         {announce}

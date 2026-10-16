@@ -173,6 +173,8 @@ export function StatusBar(props: {
   presenter: boolean;
   onMode: (m: 'learn' | 'focus') => void;
   onPresenter: () => void;
+  onReplayHistory: () => void;
+  historyOpen: boolean;
 }) {
   const { s } = props;
   return (
@@ -218,6 +220,16 @@ export function StatusBar(props: {
             Focus
           </button>
         </span>
+        <button
+          type="button"
+          class="btn primary"
+          aria-pressed={props.historyOpen}
+          onClick={props.onReplayHistory}
+          disabled={!s.head.oid}
+          title="Replay this branch's commits one by one (H)"
+        >
+          ▶ Replay history
+        </button>
         <button type="button" class="btn" aria-pressed={props.presenter} onClick={props.onPresenter} title="Large type for projectors (P)">
           Presenter
         </button>
