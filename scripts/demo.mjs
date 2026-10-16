@@ -74,9 +74,29 @@ await shot('merge', () => g(dir, 'merge', '-q', '--no-edit', 'origin/main'));
 await shot('push', () => g(dir, 'push', '-q'));
 await shot('switch', () => g(dir, 'switch', '-q', 'feature/vendors'));
 await shot('rebase', () => g(dir, 'rebase', '-q', 'main'));
+// History replay of the rebased feature branch.
+await page.keyboard.press('h');
+await page.waitForSelector('.history-player');
+await sleep(300);
+n++; await page.screenshot({ path: path.join(outDir, `${String(n).padStart(2, '0')}-history-start.png`), fullPage: true });
+await sleep(2400);
+n++; await page.screenshot({ path: path.join(outDir, `${String(n).padStart(2, '0')}-history-step.png`), fullPage: true });
+console.log('history step:', await page.textContent('.step-card .card-kind'), '|', await page.textContent('.step-body h3'));
+await page.click('text=Full history');
+await sleep(800);
+await page.keyboard.press('End');
+await sleep(900);
+n++; await page.screenshot({ path: path.join(outDir, `${String(n).padStart(2, '0')}-history-full.png`), fullPage: true });
+console.log('full history:', await page.textContent('.counter'), '|', await page.textContent('.player-title strong'));
+await page.check('.player-options input[type=checkbox]');
+await page.keyboard.press('Escape');
+await sleep(300);
+console.log('closed player:', (await page.$('.history-player')) === null);
+
 await shot('reset-hard', () => g(dir, 'reset', '-q', '--hard', 'HEAD~2'));
 await page.keyboard.press('p');
 await shot('presenter', () => g(dir, 'switch', '-q', 'main'));
+console.log('auto-replay after switch:', await page.textContent('.player-title strong').catch(() => 'none'));
 
 await page.setViewportSize({ width: 390, height: 844 });
 await shot('phone');

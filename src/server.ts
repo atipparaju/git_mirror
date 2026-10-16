@@ -9,6 +9,7 @@ import path from 'node:path';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { ClientMessage, ClientOptions, ServerMessage } from './shared/types.js';
 import type { Session } from './session.js';
+import { readBranchHistory } from './history.js';
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -185,6 +186,11 @@ export class MirrorServer {
         if (msg.type === 'more-history') {
           const snapshot = await this.session.loadMoreHistory();
           this.broadcast({ type: 'snapshot', snapshot });
+        } else if (msg.type === 'history') {
+          const branch = typeof msg.branch === 'string' ? msg.branch : null;
+          const scope = msg.scope === 'all' ? 'all' : 'branch';
+          const history = await readBranchHistory(this.session.repo, this.session.snapshot, branch, scope);
+          ws.send(JSON.stringify({ type: 'history', history } satisfies ServerMessage));
         } else if (msg.type === 'replay' && Number.isInteger(msg.changeId)) {
           const change = this.session.timeline.find((c) => c.id === msg.changeId);
           if (!change || change.beforeId === null) return;

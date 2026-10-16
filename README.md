@@ -21,7 +21,10 @@ $ npx gitmirror
 - **Change card** — “Reset main from e4f5a6b to b2c3d4e — 3 commits left the branch”, what moved, the undo command, and in Learn mode a *Why this matters* line and a safety note.
 - **Recoverable work** — commits that leave every branch (after `reset --hard`, `commit --amend`, a rebase or a deleted branch) stay visible as dashed ghosts with their reflog entry and a one-click restore command.
 - **Timeline** — every change this session, newest first. Click one to replay it.
+- **History replay** — press **▶ Replay history** (or <kbd>H</kbd>) to watch the current branch grow one commit at a time: each step shows the message, author, date and the files it touched with +/− line counts. By default it plays the branch's own work since it split from `main`; switch to *Full history* for everything (the latest 300 commits). Play/pause, step, scrub, 0.5×–4× speed, and an optional *auto-replay when I switch branches*.
 - **Learn / Focus** modes and a **Presenter** view with large type and the last change spelled out, for workshops.
+
+![History replay of a feature branch: commit 2 of 2, the files it added, and the graph growing from where it split from main](docs/screenshot-history.png)
 
 ![After git reset --hard: two commits left the branch and are shown dashed with their reflog entries and restore commands](docs/screenshot-reset.png)
 
@@ -77,7 +80,7 @@ npm i -g gitmirror       # or install it
 
 The same settings can live in `.gitmirrorrc.json` in the repo or your home folder, e.g. `{ "port": 5000, "depth": 100, "mode": "focus" }`. Flags win.
 
-Keys on the page: <kbd>L</kbd> Learn/Focus · <kbd>P</kbd> presenter · <kbd>Esc</kbd> back to live after a replay.
+Keys on the page: <kbd>L</kbd> Learn/Focus · <kbd>P</kbd> presenter · <kbd>H</kbd> history replay (then <kbd>Space</kbd> play/pause, <kbd>←</kbd> <kbd>→</kbd> step, <kbd>Home</kbd> <kbd>End</kbd>, <kbd>+</kbd> <kbd>−</kbd> speed) · <kbd>Esc</kbd> back to live.
 
 ## How it works
 
@@ -104,6 +107,7 @@ Every arrow runs one way; nothing writes back to the repository. If file watchin
 | `src/detect.ts` | Compares snapshots and names the change from recorded evidence |
 | `src/explain/templates.ts` | The reviewed explanation library, one template per change kind |
 | `src/session.ts` | Session state: recoverable commits, timeline, replay |
+| `src/history.ts` | A branch's commits and the files each touched, for the history replay |
 | `src/watcher.ts`, `src/server.ts`, `src/cli.ts` | File watching, local server, command line |
 | `src/shared/layout.ts` | Graph lanes and collapsing of long straight runs |
 | `web/` | The page (Preact + SVG, built by Vite, shipped inside the package) |
