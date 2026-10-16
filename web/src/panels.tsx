@@ -2,6 +2,7 @@
 import { useState } from 'preact/hooks';
 import type { Change, Snapshot } from '../../src/shared/types';
 import { KIND_LABEL, clock, copyText, short } from './util';
+import { Wordmark } from './wordmark';
 
 export function Command({ command }: { command: string }) {
   const [copied, setCopied] = useState(false);
@@ -177,8 +178,7 @@ export function StatusBar(props: {
   return (
     <header class="statusbar">
       <span class="brand">
-        <img src="./favicon.svg" alt="" />
-        Git Mirror
+        <Wordmark height={20} />
       </span>
       <span class="sb-sep" aria-hidden="true" />
       <span class="sb-repo" title={s.repo.root}>
