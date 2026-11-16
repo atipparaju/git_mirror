@@ -1,6 +1,6 @@
 # Contributing to Git Mirror
 
-Thanks for helping. Git Mirror is small on purpose, so most changes touch one or two files.
+Thanks for helping. Git Mirror is small on purpose, so most changes touch one or two files. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md); security problems go to [SECURITY.md](SECURITY.md), not public issues.
 
 ## Ground rules
 
@@ -31,3 +31,4 @@ node dist/cli.js -C /path/to/a/repo
 - Run `npm run typecheck && npm test` before pushing. CI runs on Linux, macOS and Windows.
 - Describe the user-visible change, and include a screenshot for UI changes (`node scripts/demo.mjs shots/` makes a set).
 - Keep pull requests focused; one change kind or one component at a time is ideal.
+- Note user-visible changes under *Unreleased* in [CHANGELOG.md](CHANGELOG.md).

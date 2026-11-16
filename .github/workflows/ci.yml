@@ -37,3 +37,16 @@ jobs:
           node dist/cli.js --help
           cd "$RUNNER_TEMP" && mkdir not-a-repo && cd not-a-repo
           if node "$GITHUB_WORKSPACE/dist/cli.js" --no-open; then echo "should have failed outside a repo"; exit 1; fi
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Runtime dependencies ship to every user, so a high-severity advisory there fails CI.
+      - run: npm audit --omit=dev --audit-level=high

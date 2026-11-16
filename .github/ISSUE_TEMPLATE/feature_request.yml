@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea for Git Mirror.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to understand or do?
+      description: Describe the situation and the problem, before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: checkboxes
+    id: readonly
+    attributes:
+      label: Read-only check
+      options:
+        - label: This idea keeps Git Mirror read-only (it never runs commands that change a repository).

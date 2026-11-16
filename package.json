@@ -36,19 +36,19 @@
   "dependencies": {
     "chokidar": "^4.0.3",
     "ignore": "^6.0.2",
-    "ws": "^8.18.0"
+    "ws": "^8.22.1"
   },
   "devDependencies": {
     "@fontsource/ibm-plex-mono": "^5.1.0",
     "@fontsource/ibm-plex-sans": "^5.1.0",
-    "@preact/preset-vite": "^2.9.1",
+    "@preact/preset-vite": "^2.10.6",
     "@types/node": "^20.17.6",
     "@types/ws": "^8.5.13",
     "playwright-core": "^1.48.2",
     "preact": "^10.24.3",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11",
-    "vitest": "^2.1.8"
+    "vite": "~6.4.5",
+    "vitest": "~4.1.12"
   },
   "repository": {
     "type": "git",

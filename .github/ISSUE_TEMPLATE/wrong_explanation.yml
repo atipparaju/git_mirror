@@ -1,0 +1,36 @@
+name: Wrong explanation
+description: Git Mirror named a change wrongly, or its explanation or undo command was inaccurate.
+labels: [explanation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Accurate explanations are the heart of Git Mirror, so these reports are especially valuable.
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands you ran
+      description: Exactly as typed, in order. Starting from a fresh `git init` is ideal.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: shown
+    attributes:
+      label: What Git Mirror showed
+      description: The card's title and details. Open "How Git Mirror knows" on the card and paste the evidence lines too.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should have said
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Git Mirror, Git and OS versions
+      placeholder: gitmirror 0.1.0, git 2.47.0, Ubuntu 24.04
+    validations:
+      required: true

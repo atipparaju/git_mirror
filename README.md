@@ -1,5 +1,10 @@
 # Git Mirror
 
+[![CI](https://github.com/atipparaju/git_mirror/actions/workflows/ci.yml/badge.svg)](https://github.com/atipparaju/git_mirror/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-202020.svg)](LICENSE)
+![Node.js 20+](https://img.shields.io/badge/node-%E2%89%A520-202020.svg)
+![Status: early](https://img.shields.io/badge/status-early%20(0.1)-f0fb29.svg)
+
 **A live, animated picture of your Git repository, in the browser, explained in plain words.**
 
 Run `gitmirror` inside a repo. A local page opens. Keep using Git in your own terminal, IDE or GUI client — every change shows up as a short animation with a card that says what moved, why it matters, and how to undo it.
@@ -60,12 +65,21 @@ Read-only is enforced in code and tested, not just promised:
 
 ## Install and run
 
-Requires Node.js 20+ and Git (2.23+ tested).
+Requires Node.js 20+ and Git (2.23+ tested). Works on macOS, Linux and Windows.
+
+Git Mirror is not on npm yet. Until it is, install it from source:
 
 ```sh
-npx gitmirror            # in any repo or subfolder
-npm i -g gitmirror       # or install it
+git clone https://github.com/atipparaju/git_mirror.git
+cd git_mirror
+npm install && npm run build
+npm link                 # makes the `gitmirror` command available everywhere
+
+cd ~/my-project
+gitmirror                # in any repo or subfolder
 ```
+
+Once it is published, `npx gitmirror` will work with no install.
 
 | Option | |
 | --- | --- |
@@ -132,6 +146,10 @@ From the [product requirements](docs/PRD.md):
 
 - **Next:** optional shell integration to show the exact command typed (zsh, bash, fish, PowerShell); fuller labelling of submodules and sparse checkouts; Homebrew and Scoop packages.
 - **Later:** export a session as a self-contained HTML replay; preview mode — type a command and see an animated dry run before running it.
+
+## Security and conduct
+
+Git Mirror is read-only and local-only by design; if you find a way to break that, please report it privately — see [SECURITY.md](SECURITY.md). Everyone taking part in the project is expected to follow the [code of conduct](CODE_OF_CONDUCT.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

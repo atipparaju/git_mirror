@@ -11,7 +11,7 @@ Git Mirror (working name) is a free, open-source command-line tool that opens a 
 - **What it never does:** write to the repository. It only watches. Commands are always run by the person, in their own terminal.
 - **License and goal:** MIT, built in the open, with stars, contributors and reputation as the measure of success.
 
-It turns the static walkthrough in [Git in Motion](https://claude.ai/artifact/2y5sncz7Jr31VwP8k5Pzjr) into a mirror of the person's real repo.
+It turns the static walkthrough *Git in Motion* (an interactive, step-by-step illustration of the same commands, by the author) into a mirror of the person's real repo.
 
 ## Problem and goals
 
@@ -112,7 +112,15 @@ P0 is the v1 scope: watch a real repo, explain the ten commands from the article
 
 One Node.js CLI reads the repo with the person's own `git` binary and streams each change to a page it serves on localhost.
 
-&#91;embedded content: Git Mirror architecture · 6 parts, one-way flow\]
+```
+person's terminal / IDE / GUI ──writes──▶ .git + working tree
+                                              │ file events
+                                              ▼
+            watcher ─▶ snapshot reader (read-only git) ─▶ change namer + explanation library
+                                                              │ WebSocket, 127.0.0.1 only
+                                                              ▼
+                                                      browser page (animate, explain)
+```
 
 Every arrow runs one way: nothing in Git Mirror writes back to the repository.
 
@@ -197,7 +205,7 @@ v1 succeeds if people trust what it shows: every P0 change named correctly, and 
 
 **Milestones**
 
-&#91;embedded content: Roadmap · 4 phases, 3 gates, proposed for a solo side project\]
+*(The roadmap diagram from the original document is not included in this copy: four phases separated by three gates, proposed for a solo side project.)*
 
 Each gate must pass before the next phase starts; durations assume part-time solo work and can stretch without changing the order.
 
@@ -224,4 +232,4 @@ Each gate must pass before the next phase starts; durations assume part-time sol
 ## Sources
 
 - [I Used Git Wrong for Years](https://medium.com/@rupalsinghal/i-used-git-wrong-for-years-634cb758ac9e), Rupal Singhal, Sep 2026
-- [Git in Motion](https://claude.ai/artifact/2y5sncz7Jr31VwP8k5Pzjr), the static walkthrough this product builds on
+- *Git in Motion*, the author's static walkthrough this product builds on (not published)
