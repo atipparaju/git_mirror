@@ -35,7 +35,7 @@
   },
   "dependencies": {
     "chokidar": "^4.0.3",
-    "ignore": "^6.0.2",
+    "ignore": "^7.0.14",
     "ws": "^8.22.1"
   },
   "devDependencies": {
