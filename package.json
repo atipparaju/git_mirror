@@ -34,7 +34,7 @@
     "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
-    "chokidar": "^4.0.3",
+    "chokidar": "^6.0.0",
     "ignore": "^6.0.2",
     "ws": "^8.22.1"
   },
