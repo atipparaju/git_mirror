@@ -36,14 +36,14 @@
   "dependencies": {
     "chokidar": "^4.0.3",
     "ignore": "^6.0.2",
-    "ws": "^8.22.1"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@fontsource/ibm-plex-mono": "^5.1.0",
     "@fontsource/ibm-plex-sans": "^5.1.0",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^20.17.6",
-    "@types/ws": "^8.5.13",
+    "@types/ws": "^8.18.2",
     "playwright-core": "^1.48.2",
     "preact": "^10.24.3",
     "typescript": "^5.6.3",
